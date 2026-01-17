@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Rekomendacje – Booklytic{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+  <h1 class="mb-4">Witaj, {{ current_user.email }}!</h1>
+
+  {% if recommendations %}
+    <h2 class="mt-5 mb-3">Moja biblioteczka ocenionych książek</h2>
+    <p class="lead text-muted mb-4">
+      Oto wszystkie książki, które oceniłeś. Najwyżej ocenione są na górze.
+    </p>
+
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+      {% for book in recommendations %}
+      <div class="col">
+        <div class="card book-card shadow-sm h-100">
+          <img src="{{ book.thumbnail }}" class="card-img-top book-img" alt="{{ book.title }}"
+               onerror="this.src='https://via.placeholder.com/128x192?text=Brak+okładki'">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ book.title }}</h5>
+            <p class="card-text text-muted small">{{ book.authors or 'Autor nieznany' }}</p>
+            <p class="card-text small text-muted">{{ book.genre or 'Brak gatunku' }}</p>
+
+            <div class="mt-auto">
+              <p class="mb-1">Twoja ocena: <strong>{{ book.user_rating }} ★</strong></p>
+              {% if book.google_average %}
+                <p class="mb-1 text-muted">Google: {{ book.google_average }} ★</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center py-5">
+      <h4>Nie masz jeszcze ocenionych książek</h4>
+      <p class="lead">Oceń kilka książek, aby zobaczyć je tutaj.</p>
+      <a href="{{ url_for('search') }}" class="btn btn-primary btn-lg mt-3 px-5">
+        Wyszukaj i oceń książki →
+      </a>
+    </div>
+  {% endif %}
+
+  <h2 class="mt-5 mb-3">Popularne wśród użytkowników</h2>
+  <p class="lead text-muted mb-4">
+    Oto najczęściej oceniane i najwyżej oceniane książki w naszej społeczności.
+  </p>
+
+  {% if popular_books %}
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+      {% for book in popular_books %}
+      <div class="col">
+        <div class="card book-card shadow-sm h-100">
+          <img src="{{ book.thumbnail }}" class="card-img-top book-img" alt="{{ book.title }}"
+               onerror="this.src='https://via.placeholder.com/128x192?text=Brak+okładki'">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ book.title }}</h5>
+            <p class="card-text text-muted small">{{ book.authors or 'Autor nieznany' }}</p>
+            <p class="card-text small text-muted">{{ book.genre or 'Brak gatunku' }}</p>
+
+            <div class="mt-auto">
+              {% if book.average_rating %}
+                <p class="mb-1">Średnia: <strong>{{ book.average_rating }} ★</strong></p>
+              {% endif %}
+              {% if book.google_average %}
+                <p class="mb-1 text-muted">Google: {{ book.google_average }} ★</p>
+              {% endif %}
+              {% if book.rating_count %}
+                <small class="text-muted">({{ book.rating_count }} ocen)</small>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-secondary text-center py-4">
+      Jeszcze nikt nie ocenił żadnych książek w systemie.
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

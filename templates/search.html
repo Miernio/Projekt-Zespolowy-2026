@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Wyszukaj książki – Booklytic{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">Wyszukaj książki</h1>
+
+<form method="GET" class="mb-5">
+  <div class="input-group input-group-lg">
+    <input type="text" name="q" class="form-control" placeholder="Tytuł, autor, ISBN..." value="{{ query }}" required autofocus>
+    <button class="btn btn-primary" type="submit">Szukaj</button>
+  </div>
+</form>
+
+{% if results and results[0].error %}
+  <div class="alert alert-danger">{{ results[0].error }}</div>
+{% elif results %}
+  <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for book in results %}
+    <div class="col">
+      <div class="card book-card shadow-sm h-100">
+        <img src="{{ book.thumbnail }}" class="card-img-top book-img" alt="{{ book.title }}">
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ book.title }}</h5>
+          <p class="card-text text-muted small">{{ book.authors }}</p>
+          <p class="card-text small text-muted">{{ book.genre }}</p>
+
+          <button class="btn btn-outline-primary mt-auto w-100"
+                  onclick="addAndRate('{{ book.book_id }}', '{{ book.title | e }}', '{{ book.authors | e }}', '{{ book.genre | e }}', '{{ book.thumbnail | e }}', {{ book.google_average or 'null' }})">
+            Dodaj i oceń
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<script>
+function addAndRate(bookId, title, authors, genre, thumbnail, googleAvg) {
+  fetch('/api/add_book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      book_id: bookId,
+      title: title,
+      authors: authors,
+      genre: genre,
+      thumbnail: thumbnail,
+      google_average: googleAvg
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data.success && !data.message?.includes('już')) {
+      alert('Błąd dodawania: ' + (data.error || 'nieznany'));
+      return;
+    }
+
+    const rating = prompt('Oceń książkę (1–10):', '8');
+    if (!rating || isNaN(rating) || rating < 1 || rating > 10) {
+      alert('Anulowano ocenianie.');
+      return;
+    }
+
+    fetch('/api/rate_book', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        book_id: bookId,
+        rating: parseInt(rating)
+      })
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res.success) {
+        alert(`Dodano i oceniono na ${rating} ★`);
+        window.location.href = '/';
+      } else {
+        alert('Błąd: ' + (res.error || 'nieznany'));
+      }
+    });
+  })
+  .catch(err => alert('Błąd połączenia: ' + err));
+}
+</script>
+
+{% endblock %}
