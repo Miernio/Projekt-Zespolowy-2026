@@ -199,4 +199,5 @@ def api_rate_book():
 
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0')  # host='0.0.0.0' → dostęp z innych urządzeń w sieci
+
+    app.run(debug=True, host='0.0.0.0') 
