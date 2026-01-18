@@ -1,7 +1,7 @@
 import requests
 from urllib.parse import quote_plus
 
-GOOGLE_BOOKS_API_KEY = "AIzaSyAjJgHxqR8IQQ9Ndj1oczyV9NBu-khQHmo"
+GOOGLE_BOOKS_API_KEY = "xxxxxxxx"
 
 BASE_URL = "https://www.googleapis.com/books/v1/volumes"
 
@@ -37,4 +37,5 @@ def search_books(query, max_results=12):
         return results
 
     except Exception as e:
+
         return [{"error": str(e)}]
